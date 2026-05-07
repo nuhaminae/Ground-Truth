@@ -179,3 +179,26 @@ For pairwise preference evaluation, score both candidate responses under the sam
 **Date:** 2026-05-02  
 **Author:** Nuhamin Alemayehu  
 **Project:** The Conversion Engine Ground Truth / Tenacious-Bench  
+
+---
+
+## --- Section added after peer explainer
+
+### What DPO Changed Compared With Prompting
+
+The prompt-engineered judge and the DPO judge used the same broad Tenacious evaluation objective, but they encoded that objective differently. The prompted judge had the rubric in its context window at inference time, while the base model’s underlying decision boundary remained unchanged. This likely contributed to the prompted judge’s conservative behavior: it rejected bad outputs correctly, but also rejected several acceptable good outputs.
+
+DPO changed the setup by moving the preference signal into the LoRA adapter weights. The model was trained on `prompt/chosen/rejected` pairs, so the training objective pushed the policy to assign higher likelihood to the chosen response than to the rejected response relative to the frozen reference model. In practical terms, DPO probably did not teach an entirely new sales-judgment capability from only 65 pairs. A more plausible interpretation is that the base model already had much of the needed capability, and DPO shifted/calibrated the acceptable-vs-bad decision boundary for Tenacious-Bench.
+
+This reframes the 76.92% to 96.15% strict pairwise accuracy improvement. The gain is best interpreted as a combination of decision-boundary shift and calibration improvement, not as proof that the model learned a fully general Tenacious judge. Because the training set was small, overfitting or benchmark-style memorization remains a live risk.
+
+To test this, the next diagnostics are:
+
+- compare train versus dev reward margins;
+- inspect the held-out reward-margin distribution;
+- report accuracy by source mode: trace-derived, programmatic, synthetic, adversarial;
+- inspect the remaining failed pair;
+- run an acceptance-threshold sweep;
+- compare against a prompted judge using the same base model.
+
+These diagnostics would help distinguish real preference learning from threshold calibration or overfitting.
