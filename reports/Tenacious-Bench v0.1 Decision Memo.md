@@ -209,3 +209,16 @@ The trained judge should be paused or rolled back if any of the following are ob
 ### Final Decision
 
 The trained DPO judge should not yet be an autonomous production blocker. It should be deployed first as a shadow-mode critic and measurement layer. If it maintains the observed held-out gains under 500+ live reviewed outputs while staying within the cost and latency thresholds above, it becomes a credible candidate for a controlled blocking rollout.
+
+---
+
+## --- Section added after peer explainer
+
+### DPO Interpretation Evidence
+
+| Hypothesis | Evidence to check | Current status |
+|---|---|---|
+| Decision-boundary shift | False negatives decrease while bad-output rejection remains high | Likely, based on prompted-vs-DPO strict pairwise gap |
+| Calibration improvement | DPO reward margins are wider on held-out pairs | Needs margin summary |
+| New Tenacious-specific judgment | Gains are consistent across source modes | Needs per-source-mode analysis |
+| Overfitting/style memorization | Train margins much larger than dev/held-out margins | Needs train/dev/held-out comparison |
